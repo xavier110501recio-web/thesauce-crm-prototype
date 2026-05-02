@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TheSauce Supply CRM</title>
+  <style>
+    :root {
+      --bg: #080808;
+      --panel: #101010;
+      --panel-2: #151515;
+      --panel-3: #1b1b1b;
+      --line: #2a2925;
+      --line-soft: #20201d;
+      --text: #f4f0e8;
+      --muted: #aaa294;
+      --faint: #756f64;
+      --gold: #c7a962;
+      --gold-2: #e0c989;
+      --danger: #d96f61;
+      --success: #8fbf82;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --radius: 16px;
+      --sidebar: 248px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+
+    a {
+      color: var(--gold-2);
+      text-decoration: none;
+    }
+
+    a:hover { text-decoration: underline; }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: #090909;
+      padding: 26px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      padding: 0 8px 28px;
+      border-bottom: 1px solid var(--line-soft);
+      margin-bottom: 22px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(199, 169, 98, 0.45);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      line-height: 1;
+      margin: 0 0 8px;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 10px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 4px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item.active {
+      background: rgba(199, 169, 98, 0.1);
+      color: var(--text);
+      border: 1px solid rgba(199, 169, 98, 0.22);
+    }
+
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--faint);
+    }
+
+    .nav-item.active .nav-dot { background: var(--gold); }
+
+    .view-hidden {
+      display: none !important;
+    }
+
+    .main {
+      min-width: 0;
+      padding: 26px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .title-block h2 {
+      font-size: 24px;
+      margin: 0 0 6px;
+      letter-spacing: 0;
+      font-weight: 650;
+    }
+
+    .title-block p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 13px;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: rgba(199, 169, 98, 0.5);
+      background: #1b1a17;
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      background: var(--gold);
+      color: #14110a;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    .btn.danger {
+      border-color: rgba(217, 111, 97, 0.45);
+      color: #ffd1cc;
+    }
+
+    .btn.small {
+      padding: 8px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .control-strip,
+    .stats,
+    .table-shell {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .control-strip {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(150px, 190px)) auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      background: #0c0c0c;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      min-width: 0;
+      outline: none;
+    }
+
+    .field:focus {
+      border-color: rgba(199, 169, 98, 0.65);
+    }
+
+    .type-toggle {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: #0c0c0c;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      min-width: 250px;
+    }
+
+    .toggle-btn {
+      border-radius: 9px;
+      padding: 8px 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .toggle-btn.active {
+      background: rgba(199, 169, 98, 0.15);
+      color: var(--gold-2);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(92px, 1fr));
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .stat {
+      padding: 15px 14px;
+      border-right: 1px solid var(--line-soft);
+      min-width: 0;
+    }
+
+    .stat:last-child { border-right: 0; }
+
+    .stat strong {
+      display: block;
+      font-size: 21px;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .table-shell {
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: calc(100vh - 324px);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1040px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 13px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #111;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    tbody tr {
+      transition: background 0.12s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(199, 169, 98, 0.06);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: #0d0d0d;
+      border-radius: 999px;
+      padding: 5px 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .priority {
+      color: #151006;
+      background: var(--gold);
+      border-color: var(--gold);
+      font-weight: 800;
+      min-width: 30px;
+      justify-content: center;
+    }
+
+    .priority.b { background: #b8b0a1; border-color: #b8b0a1; }
+    .priority.c { background: #777064; border-color: #777064; color: #f7f1e6; }
+    .priority.d { background: #3b3935; border-color: #4c4943; color: #c9c0b1; }
+
+    .status {
+      border-color: rgba(199, 169, 98, 0.28);
+      color: var(--gold-2);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: rgba(0, 0, 0, 0);
+      transition: background 0.2s ease;
+      z-index: 20;
+    }
+
+    .drawer-backdrop.open {
+      pointer-events: auto;
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .drawer {
+      position: fixed;
+      right: 0;
+      top: 0;
+      width: min(560px, 100vw);
+      height: 100vh;
+      background: #0d0d0d;
+      border-left: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      transform: translateX(104%);
+      transition: transform 0.22s ease;
+      z-index: 21;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 22px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .drawer-head h3 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .drawer-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .drawer-body {
+      padding: 20px 22px 28px;
+      overflow: auto;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .section {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .section h4 {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .kv {
+      min-width: 0;
+    }
+
+    .kv label {
+      display: block;
+      font-size: 11px;
+      color: var(--faint);
+      margin-bottom: 4px;
+    }
+
+    .kv div, .kv select {
+      color: var(--text);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .script-box,
+    textarea {
+      width: 100%;
+      min-height: 104px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #0a0a0a;
+      color: var(--text);
+      padding: 12px;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .empty {
+      padding: 42px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .insight-card {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 18px;
+      min-height: 164px;
+    }
+
+    .insight-card h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    .insight-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .mini-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .mini-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--line-soft);
+      padding-top: 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .mini-row strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .hidden-file {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .insight-grid { grid-template-columns: 1fr 1fr; }
+      .stat { border-bottom: 1px solid var(--line-soft); }
+      .control-strip { grid-template-columns: 1fr 1fr; }
+      .type-toggle { min-width: 0; }
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .toolbar { justify-content: flex-start; }
+      .control-strip { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .insight-grid { grid-template-columns: 1fr; }
+      .main { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">TS</div>
+        <h1>TheSauce</h1>
+        <p>Trust-first mentor supply command center.</p>
+      </div>
+      <button class="nav-item active" data-view="pipeline"><span class="nav-dot"></span>Supply Pipeline</button>
+      <button class="nav-item" data-view="applications"><span class="nav-dot"></span>Applications</button>
+      <button class="nav-item" data-view="partner-review"><span class="nav-dot"></span>Partner Review</button>
+      <button class="nav-item" data-view="scripts"><span class="nav-dot"></span>Outreach Scripts</button>
+      <button class="nav-item" data-view="agents"><span class="nav-dot"></span>Source Agents</button>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="title-block">
+          <h2>Supply Acquisition CRM</h2>
+          <p>Discover, classify, contact, review, and onboard mentor supply.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn primary" id="addLeadBtn">Add Lead</button>
+          <button class="btn" id="importBtn">Import CSV</button>
+          <input class="hidden-file" type="file" id="csvInput" accept=".csv">
+          <button class="btn" id="exportBtn">Export CSV</button>
+          <button class="btn danger" id="resetBtn">Reset Sample Data</button>
+        </div>
+      </div>
+
+      <div id="pipelineView">
+      <section class="control-strip">
+        <input class="field" id="searchInput" type="search" placeholder="Search name, username, category, platform, notes...">
+        <select class="field" id="statusFilter"></select>
+        <select class="field" id="priorityFilter">
+          <option value="">All priorities</option>
+          <option value="A">A priority</option>
+          <option value="B">B priority</option>
+          <option value="C">C priority</option>
+          <option value="D">D priority</option>
+        </select>
+        <select class="field" id="categoryFilter"></select>
+        <div class="type-toggle" aria-label="Lead type">
+          <button class="toggle-btn active" data-type="individual">Individuals</button>
+          <button class="toggle-btn" data-type="organization">Agencies / Orgs</button>
+        </div>
+      </section>
+
+      <section class="stats" id="stats"></section>
+
+      <section class="table-shell">
+        <div class="table-header">
+          <span id="tableCount">0 visible leads</span>
+          <span>Click any row to open lead intelligence</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+      </div>
+
+      <section class="insight-grid view-hidden" id="sideView"></section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true"></aside>
+
+  <script>
+    const STORAGE_KEY = "thesauce_supply_crm_v1";
+
+    const individualStatuses = ["New", "Researched", "Qualified", "Warm Touch", "Contacted", "Application Sent", "Applied", "In Review", "Accepted", "Rejected", "Follow Up", "No Response", "Not Fit"];
+    const orgStatuses = ["New", "Researched", "Qualified Partner", "Contacted", "In Conversation", "Partner Page Needed", "Application Shared", "Coaches Referred", "Active Partner", "Rejected", "Follow Up", "No Response", "Not Fit"];
+
+    const acquisitionMethods = [
+      "Existing Platform Piggyback", "Public Comment Strategy", "Website Contact Form", "LinkedIn Public Reply",
+      "YouTube Educator Funnel", "Podcast Guest Mining", "Directory Upgrade", "Community Admin Partnership",
+      "One-Question Expert Funnel", "Nomination Campaign", "Referral Ask", "Profile Preview", "Application Review Follow-Up"
+    ];
+
+    const contactPaths = [
+      "Website Contact Form", "LinkedIn Comment + Connect", "X Public Reply", "YouTube Comment", "Community Admin",
+      "Podcast Page", "Directory Profile", "Referral Introduction", "Application Link Direct"
+    ];
+
+    const sampleData = {
+      individual: [
+        {
+          id: "M-1001", leadType: "Individual Mentor", fullName: "Maya Laurent", brandName: "Founder Signal", username: "@mayabuilds",
+          mainPlatform: "LinkedIn", profileUrl: "https://example.com/maya-profile", websiteUrl: "https://example.com/founder-signal",
+          email: "maya@example.com", publicContactFormUrl: "https://example.com/contact", linkedInUrl: "https://linkedin.com/in/example-maya",
+          youtubeUrl: "", xUrl: "https://x.com/examplemaya", category: "Startup Coaching", subcategory: "B2B SaaS positioning",
+          audienceSize: "74K", audienceQualityNotes: "Founder-heavy audience, thoughtful comments, high signal operators.",
+          currentSellingPlatform: "Personal site", currentOffer: "Positioning sprint", offerUrl: "https://example.com/sprint",
+          proofSignals: "Case studies, teardown posts, founder testimonials.", clientResultsNotes: "Multiple pre-seed teams report clearer fundraising narrative.",
+          credibilityScore: 93, priority: "A", status: "Qualified", recommendedAcquisitionMethod: "Profile Preview",
+          bestContactPath: "LinkedIn Comment + Connect", psychologicalAngle: "Authority Recognition",
+          outreachScript: "Maya, your positioning teardowns are exactly the kind of proof-first expertise TheSauce wants to surface. We are reviewing founding mentors in B2B SaaS and would love to send a private profile preview.",
+          lastTouchDate: "2026-04-28", nextFollowUpDate: "2026-05-03", numberOfTouches: 1, applicationSent: "No", applicationUrl: "", applied: "No",
+          applicationReviewStatus: "Not started", accepted: "No", rejectedReason: "", profileBuildStatus: "Not started",
+          referralPotential: "High", notes: "Lead with trust layer and category scarcity.", sourceAgent: "LinkedIn Scout", sourceUrl: "https://example.com/source", dateAdded: "2026-04-20", lastUpdated: "2026-05-01"
+        },
+        {
+          id: "M-1002", leadType: "Creator Coach", fullName: "Jon Bellamy", brandName: "Clean Camera Lab", username: "@jonshoots",
+          mainPlatform: "YouTube", profileUrl: "https://example.com/jon-profile", websiteUrl: "https://example.com/clean-camera",
+          email: "jon@example.com", publicContactFormUrl: "", linkedInUrl: "", youtubeUrl: "https://youtube.com/@examplejon", xUrl: "",
+          category: "Creator Education", subcategory: "Cinematography for solo creators", audienceSize: "186K",
+          audienceQualityNotes: "High tutorial retention, paid-course comments, clear buyer intent.", currentSellingPlatform: "Kajabi",
+          currentOffer: "Solo Studio Accelerator", offerUrl: "https://example.com/studio", proofSignals: "Before/after student reels, long-form tutorial depth.",
+          clientResultsNotes: "Students improved booking rates after portfolio rebuild.", credibilityScore: 88, priority: "A", status: "Application Sent",
+          recommendedAcquisitionMethod: "YouTube Educator Funnel", bestContactPath: "YouTube Comment", psychologicalAngle: "Verified Profile Upgrade",
+          outreachScript: "Jon, TheSauce is reviewing educators whose students can verify tangible craft improvement. Your tutorial library stood out, and we would like to invite you to apply as an early creator mentor.",
+          lastTouchDate: "2026-04-30", nextFollowUpDate: "2026-05-06", numberOfTouches: 2, applicationSent: "Yes", applicationUrl: "https://example.com/apply/jon",
+          applied: "No", applicationReviewStatus: "Awaiting application", accepted: "No", rejectedReason: "", profileBuildStatus: "Draft ready",
+          referralPotential: "Medium", notes: "Mention student reels and verified outcomes.", sourceAgent: "YouTube Miner", sourceUrl: "https://example.com/youtube-source", dateAdded: "2026-04-21", lastUpdated: "2026-05-01"
+        },
+        {
+          id: "M-1003", leadType: "Consultant", fullName: "Priya Sato", brandName: "Ops With Priya", username: "@priyaops",
+          mainPlatform: "X", profileUrl: "https://example.com/priya-profile", websiteUrl: "https://example.com/priya",
+          email: "hello@priya.example", publicContactFormUrl: "https://example.com/priya/contact", linkedInUrl: "https://linkedin.com/in/example-priya", youtubeUrl: "", xUrl: "https://x.com/examplepriya",
+          category: "Operations", subcategory: "Agency systems", audienceSize: "31K", audienceQualityNotes: "Niche but strong agency-owner replies.",
+          currentSellingPlatform: "Notion checkout", currentOffer: "Agency SOP vault", offerUrl: "https://example.com/sop",
+          proofSignals: "Templates, public audits, operator replies.", clientResultsNotes: "Good qualitative proof but fewer quantified outcomes.",
+          credibilityScore: 76, priority: "B", status: "Contacted", recommendedAcquisitionMethod: "Public Comment Strategy",
+          bestContactPath: "X Public Reply", psychologicalAngle: "Proof Over Hype",
+          outreachScript: "Priya, your agency ops threads are unusually concrete. TheSauce is building a trust-first marketplace where mentor profiles emphasize proof over hype. Would you be open to a private review?",
+          lastTouchDate: "2026-05-01", nextFollowUpDate: "2026-05-08", numberOfTouches: 1, applicationSent: "No", applicationUrl: "", applied: "No",
+          applicationReviewStatus: "Not started", accepted: "No", rejectedReason: "", profileBuildStatus: "Not started", referralPotential: "Medium",
+          notes: "Potential partner for agency mentors later.", sourceAgent: "X Scout", sourceUrl: "https://example.com/x-source", dateAdded: "2026-04-22", lastUpdated: "2026-05-01"
+        },
+        {
+          id: "M-1004", leadType: "Coach", fullName: "Elliot Reyes", brandName: "Quiet Leadership", username: "@elliotreyes",
+          mainPlatform: "LinkedIn", profileUrl: "https://example.com/elliot", websiteUrl: "https://example.com/quiet-leadership",
+          email: "elliot@example.com", publicContactFormUrl: "", linkedInUrl: "https://linkedin.com/in/example-elliot", youtubeUrl: "", xUrl: "",
+          category: "Leadership Coaching", subcategory: "New managers", audienceSize: "18K", audienceQualityNotes: "Smaller audience, exceptional discussion quality.",
+          currentSellingPlatform: "Calendly + Stripe", currentOffer: "Manager transition coaching", offerUrl: "https://example.com/manager",
+          proofSignals: "Enterprise manager testimonials.", clientResultsNotes: "Strong anonymized testimonials from tech managers.",
+          credibilityScore: 84, priority: "B", status: "In Review", recommendedAcquisitionMethod: "Application Review Follow-Up",
+          bestContactPath: "Application Link Direct", psychologicalAngle: "Buyer Trust Problem",
+          outreachScript: "Elliot, your manager transition work maps well to a buyer trust problem we are solving. We are reviewing your application and may ask for two proof artifacts before profile build.",
+          lastTouchDate: "2026-04-29", nextFollowUpDate: "2026-05-04", numberOfTouches: 3, applicationSent: "Yes", applicationUrl: "https://example.com/apply/elliot", applied: "Yes",
+          applicationReviewStatus: "Reviewing proof", accepted: "No", rejectedReason: "", profileBuildStatus: "Queued", referralPotential: "Low",
+          notes: "Needs one measurable client result.", sourceAgent: "Founder Manual", sourceUrl: "https://example.com/manual", dateAdded: "2026-04-12", lastUpdated: "2026-05-01"
+        },
+        {
+          id: "M-1005", leadType: "Creator", fullName: "Nora Kim", brandName: "Finance Without Fog", username: "@norafinance",
+          mainPlatform: "YouTube", profileUrl: "https://example.com/nora", websiteUrl: "https://example.com/nora-finance",
+          email: "team@nora.example", publicContactFormUrl: "https://example.com/nora/contact", linkedInUrl: "", youtubeUrl: "https://youtube.com/@examplenora", xUrl: "https://x.com/examplenora",
+          category: "Personal Finance", subcategory: "Freelancer taxes", audienceSize: "242K", audienceQualityNotes: "Large audience, mixed skill level, strong search intent.",
+          currentSellingPlatform: "Gumroad", currentOffer: "Freelancer tax kit", offerUrl: "https://example.com/tax-kit",
+          proofSignals: "High-quality educational content, limited coaching proof.", clientResultsNotes: "Testimonials mostly product-focused.",
+          credibilityScore: 71, priority: "C", status: "Follow Up", recommendedAcquisitionMethod: "One-Question Expert Funnel",
+          bestContactPath: "Website Contact Form", psychologicalAngle: "Not Another Directory",
+          outreachScript: "Nora, TheSauce is not building another broad expert directory. We are selecting a small number of trusted mentors by category and would value one answer about your coaching capacity.",
+          lastTouchDate: "2026-04-24", nextFollowUpDate: "2026-05-02", numberOfTouches: 2, applicationSent: "No", applicationUrl: "", applied: "No",
+          applicationReviewStatus: "Not started", accepted: "No", rejectedReason: "", profileBuildStatus: "Not started", referralPotential: "Medium",
+          notes: "Follow-up due today. Verify whether she offers 1:1 help.", sourceAgent: "YouTube Miner", sourceUrl: "https://example.com/nora-source", dateAdded: "2026-04-14", lastUpdated: "2026-04-28"
+        },
+        {
+          id: "M-1006", leadType: "Mentor", fullName: "Andre Cole", brandName: "Design Hiring Room", username: "@andreux",
+          mainPlatform: "LinkedIn", profileUrl: "https://example.com/andre", websiteUrl: "https://example.com/design-hiring",
+          email: "andre@example.com", publicContactFormUrl: "", linkedInUrl: "https://linkedin.com/in/example-andre", youtubeUrl: "", xUrl: "",
+          category: "Career Mentorship", subcategory: "UX portfolios", audienceSize: "52K", audienceQualityNotes: "Job seekers, designers, hiring managers.",
+          currentSellingPlatform: "Superpeer", currentOffer: "Portfolio review calls", offerUrl: "https://example.com/portfolio-review",
+          proofSignals: "Screenshots of hires and portfolio transformations.", clientResultsNotes: "Clear job outcomes, public praise.",
+          credibilityScore: 91, priority: "A", status: "Accepted", recommendedAcquisitionMethod: "Existing Platform Piggyback",
+          bestContactPath: "Referral Introduction", psychologicalAngle: "Founding Mentor Status",
+          outreachScript: "Andre, your portfolio outcomes are exactly the proof pattern we want founding mentors to model. We would like to accept you into the initial UX career category.",
+          lastTouchDate: "2026-05-01", nextFollowUpDate: "2026-05-09", numberOfTouches: 4, applicationSent: "Yes", applicationUrl: "https://example.com/apply/andre", applied: "Yes",
+          applicationReviewStatus: "Approved", accepted: "Yes", rejectedReason: "", profileBuildStatus: "In build", referralPotential: "High",
+          notes: "Ask for three peer referrals after profile preview.", sourceAgent: "Directory Scout", sourceUrl: "https://example.com/superpeer", dateAdded: "2026-04-08", lastUpdated: "2026-05-01"
+        },
+        {
+          id: "M-1007", leadType: "Consultant", fullName: "Camila Noor", brandName: "Retail Revive", username: "@camilaretail",
+          mainPlatform: "Podcast", profileUrl: "https://example.com/camila", websiteUrl: "https://example.com/retail-revive",
+          email: "camila@example.com", publicContactFormUrl: "https://example.com/retail/contact", linkedInUrl: "https://linkedin.com/in/example-camila", youtubeUrl: "", xUrl: "",
+          category: "Retail Consulting", subcategory: "Boutique operations", audienceSize: "9K", audienceQualityNotes: "Specific niche with business owners.",
+          currentSellingPlatform: "Manual invoice", currentOffer: "Inventory margin audit", offerUrl: "https://example.com/audit",
+          proofSignals: "Podcast interviews and case anecdotes.", clientResultsNotes: "Interesting but needs verification.",
+          credibilityScore: 62, priority: "C", status: "Researched", recommendedAcquisitionMethod: "Podcast Guest Mining",
+          bestContactPath: "Podcast Page", psychologicalAngle: "Early Category Position",
+          outreachScript: "Camila, we are mapping underrepresented expert categories for TheSauce and boutique retail operations is still scarce. Would you be open to a review conversation?",
+          lastTouchDate: "", nextFollowUpDate: "2026-05-10", numberOfTouches: 0, applicationSent: "No", applicationUrl: "", applied: "No",
+          applicationReviewStatus: "Not started", accepted: "No", rejectedReason: "", profileBuildStatus: "Not started", referralPotential: "Low",
+          notes: "Good category diversity. Needs proof check.", sourceAgent: "Podcast Miner", sourceUrl: "https://example.com/podcast", dateAdded: "2026-04-23", lastUpdated: "2026-04-25"
+        },
+        {
+          id: "M-1008", leadType: "Creator Coach", fullName: "Theo Martin", brandName: "Crypto Crew Lab", username: "@theocrew",
+          mainPlatform: "Discord", profileUrl: "https://example.com/theo", websiteUrl: "https://example.com/crypto-crew",
+          email: "theo@example.com", publicContactFormUrl: "", linkedInUrl: "", youtubeUrl: "", xUrl: "https://x.com/exampletheo",
+          category: "Crypto Education", subcategory: "Trading community", audienceSize: "61K", audienceQualityNotes: "Hype-heavy, inconsistent public quality.",
+          currentSellingPlatform: "Discord subscription", currentOffer: "Signal community", offerUrl: "https://example.com/signals",
+          proofSignals: "Mostly screenshots, weak verification.", clientResultsNotes: "Risky claims, not trust-first enough.",
+          credibilityScore: 39, priority: "D", status: "Rejected", recommendedAcquisitionMethod: "Directory Upgrade",
+          bestContactPath: "Community Admin", psychologicalAngle: "Proof Over Hype",
+          outreachScript: "Theo, TheSauce requires verifiable learning outcomes and avoids performance-claim mentorship without strong proof. We cannot move forward at this stage.",
+          lastTouchDate: "2026-04-27", nextFollowUpDate: "", numberOfTouches: 1, applicationSent: "No", applicationUrl: "", applied: "No",
+          applicationReviewStatus: "Rejected", accepted: "No", rejectedReason: "Insufficient proof and risky claims.", profileBuildStatus: "Closed", referralPotential: "Low",
+          notes: "Keep as example of not-fit filter.", sourceAgent: "Community Scout", sourceUrl: "https://example.com/discord", dateAdded: "2026-04-18", lastUpdated: "2026-04-27"
+        }
+      ],
+      organization: [
+        {
+          id: "O-2001", leadType: "Certification Program", organizationName: "Northstar Coaching Institute", organizationCategory: "Leadership Certification",
+          websiteUrl: "https://example.com/northstar", contactPageUrl: "https://example.com/northstar/contact", mainContactName: "Elena Marcus",
+          mainContactRole: "Program Director", email: "partnerships@northstar.example", linkedInUrl: "https://linkedin.com/company/example-northstar",
+          communityPlatform: "Circle", estimatedCoachCount: 180, coachQualityNotes: "Strong accreditation and alumni casework.",
+          certificationType: "Executive coaching", partnershipPotential: "High", recommendedPartnershipOffer: "Verified graduate application lane",
+          bestContactPath: "Website Contact Form", psychologicalAngle: "Verified Profile Upgrade",
+          outreachScript: "Elena, TheSauce is building a trust-first mentor marketplace and your graduates appear to have the proof layer buyers need. We would like to explore a verified graduate intake path.",
+          status: "Qualified Partner", priority: "A", lastTouchDate: "2026-04-29", nextFollowUpDate: "2026-05-04", numberOfTouches: 1,
+          partnerPageNeeded: "Yes", applicationLinkSent: "No", referredCoachesCount: 0, acceptedCoachesCount: 0,
+          revenueStrategicValueNotes: "Could seed leadership category with verified coaches.", sourceAgent: "Certification Scout", sourceUrl: "https://example.com/source-northstar", dateAdded: "2026-04-19", lastUpdated: "2026-05-01",
+          notes: "Open with buyer trust problem and alumni visibility."
+        },
+        {
+          id: "O-2002", leadType: "Agency", organizationName: "SignalStack Studio", organizationCategory: "Growth Agency",
+          websiteUrl: "https://example.com/signalstack", contactPageUrl: "https://example.com/signalstack/contact", mainContactName: "Reid Chen",
+          mainContactRole: "Founder", email: "reid@signalstack.example", linkedInUrl: "https://linkedin.com/company/example-signalstack",
+          communityPlatform: "Slack", estimatedCoachCount: 24, coachQualityNotes: "Senior consultants with niche acquisition expertise.",
+          certificationType: "Internal training", partnershipPotential: "Medium", recommendedPartnershipOffer: "Agency expert profile bundle",
+          bestContactPath: "LinkedIn Comment + Connect", psychologicalAngle: "Category Scarcity",
+          outreachScript: "Reid, TheSauce is selecting a small number of acquisition operators by category. Your team could own a scarce growth advisory lane if the proof checks out.",
+          status: "Contacted", priority: "B", lastTouchDate: "2026-05-01", nextFollowUpDate: "2026-05-07", numberOfTouches: 2,
+          partnerPageNeeded: "No", applicationLinkSent: "Yes", referredCoachesCount: 3, acceptedCoachesCount: 0,
+          revenueStrategicValueNotes: "Potential bulk onboarding but quality varies by consultant.", sourceAgent: "LinkedIn Scout", sourceUrl: "https://example.com/source-signalstack", dateAdded: "2026-04-16", lastUpdated: "2026-05-01",
+          notes: "Ask for their strongest 5 advisors first."
+        },
+        {
+          id: "O-2003", leadType: "Community", organizationName: "Women Who Ship", organizationCategory: "Product Community",
+          websiteUrl: "https://example.com/women-who-ship", contactPageUrl: "https://example.com/wws/contact", mainContactName: "Tara Bloom",
+          mainContactRole: "Community Lead", email: "tara@wws.example", linkedInUrl: "https://linkedin.com/company/example-wws",
+          communityPlatform: "Discord", estimatedCoachCount: 60, coachQualityNotes: "Excellent peer mentorship, some professional coaches.",
+          certificationType: "Community vetted", partnershipPotential: "High", recommendedPartnershipOffer: "Nomination campaign for founding mentors",
+          bestContactPath: "Community Admin", psychologicalAngle: "Referral / Peer Respect",
+          outreachScript: "Tara, rather than scraping experts, TheSauce wants respected peers to nominate the product mentors buyers can actually trust. Would Women Who Ship consider a founding mentor nomination campaign?",
+          status: "In Conversation", priority: "A", lastTouchDate: "2026-04-30", nextFollowUpDate: "2026-05-03", numberOfTouches: 3,
+          partnerPageNeeded: "Yes", applicationLinkSent: "Yes", referredCoachesCount: 8, acceptedCoachesCount: 2,
+          revenueStrategicValueNotes: "Strong trust network and category diversity.", sourceAgent: "Community Scout", sourceUrl: "https://example.com/source-wws", dateAdded: "2026-04-11", lastUpdated: "2026-05-01",
+          notes: "Prepare partner page mock."
+        },
+        {
+          id: "O-2004", leadType: "Directory", organizationName: "CoachList Pro", organizationCategory: "Coach Directory",
+          websiteUrl: "https://example.com/coachlist", contactPageUrl: "https://example.com/coachlist/contact", mainContactName: "Marco Vale",
+          mainContactRole: "Partnerships", email: "marco@coachlist.example", linkedInUrl: "https://linkedin.com/company/example-coachlist",
+          communityPlatform: "Email list", estimatedCoachCount: 900, coachQualityNotes: "Large inventory, uneven verification.",
+          certificationType: "Mixed", partnershipPotential: "Medium", recommendedPartnershipOffer: "Directory upgrade for top profiles",
+          bestContactPath: "Directory Profile", psychologicalAngle: "Not Another Directory",
+          outreachScript: "Marco, TheSauce complements broad directories by upgrading only the profiles with strong proof and buyer trust signals. We would like to test a top-coach pathway.",
+          status: "Application Shared", priority: "C", lastTouchDate: "2026-04-25", nextFollowUpDate: "2026-05-05", numberOfTouches: 1,
+          partnerPageNeeded: "No", applicationLinkSent: "Yes", referredCoachesCount: 12, acceptedCoachesCount: 1,
+          revenueStrategicValueNotes: "Scale possible, curation load high.", sourceAgent: "Directory Scout", sourceUrl: "https://example.com/source-coachlist", dateAdded: "2026-04-13", lastUpdated: "2026-04-29",
+          notes: "Filter aggressively."
+        },
+        {
+          id: "O-2005", leadType: "Organization", organizationName: "Peak Hustle Mastermind", organizationCategory: "Business Mastermind",
+          websiteUrl: "https://example.com/peak", contactPageUrl: "https://example.com/peak/contact", mainContactName: "Unknown",
+          mainContactRole: "Admin", email: "admin@peak.example", linkedInUrl: "", communityPlatform: "Facebook Group",
+          estimatedCoachCount: 35, coachQualityNotes: "Sales-heavy claims and limited public proof.",
+          certificationType: "None", partnershipPotential: "Low", recommendedPartnershipOffer: "None until proof improves",
+          bestContactPath: "Community Admin", psychologicalAngle: "Proof Over Hype",
+          outreachScript: "TheSauce requires verifiable proof signals before partnership. Current public materials are not enough for a trust-first review.",
+          status: "Not Fit", priority: "D", lastTouchDate: "2026-04-22", nextFollowUpDate: "", numberOfTouches: 1,
+          partnerPageNeeded: "No", applicationLinkSent: "No", referredCoachesCount: 0, acceptedCoachesCount: 0,
+          revenueStrategicValueNotes: "High risk, low brand alignment.", sourceAgent: "Community Scout", sourceUrl: "https://example.com/source-peak", dateAdded: "2026-04-15", lastUpdated: "2026-04-22",
+          notes: "Useful negative benchmark."
+        }
+      ]
+    };
+
+    let state = loadState();
+    let activeType = "individual";
+    let selectedId = null;
+    let sortState = { key: "priority", direction: "asc" };
+
+    const els = {
+      search: document.getElementById("searchInput"),
+      status: document.getElementById("statusFilter"),
+      priority: document.getElementById("priorityFilter"),
+      category: document.getElementById("categoryFilter"),
+      stats: document.getElementById("stats"),
+      head: document.getElementById("tableHead"),
+      body: document.getElementById("tableBody"),
+      count: document.getElementById("tableCount"),
+      drawer: document.getElementById("drawer"),
+      backdrop: document.getElementById("drawerBackdrop"),
+      pipelineView: document.getElementById("pipelineView"),
+      sideView: document.getElementById("sideView"),
+      csvInput: document.getElementById("csvInput")
+    };
+
+    const tableColumns = {
+      individual: [
+        ["priority", "Priority"], ["fullName", "Name"], ["username", "Username"], ["category", "Category"], ["mainPlatform", "Platform"],
+        ["audienceSize", "Audience Size"], ["status", "Status"], ["recommendedAcquisitionMethod", "Acquisition Method"],
+        ["bestContactPath", "Best Contact Path"], ["lastTouchDate", "Last Touch"], ["nextFollowUpDate", "Next Follow-Up"]
+      ],
+      organization: [
+        ["priority", "Priority"], ["organizationName", "Organization"], ["organizationCategory", "Category"], ["estimatedCoachCount", "Estimated Coach Count"],
+        ["status", "Status"], ["partnershipPotential", "Partnership Potential"], ["bestContactPath", "Best Contact Path"],
+        ["lastTouchDate", "Last Touch"], ["nextFollowUpDate", "Next Follow-Up"]
+      ]
+    };
+
+    function clone(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : clone(sampleData);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getStatuses() {
+      return activeType === "individual" ? individualStatuses : orgStatuses;
+    }
+
+    function getName(lead) {
+      return activeType === "individual" ? lead.fullName : lead.organizationName;
+    }
+
+    function getCategory(lead) {
+      return activeType === "individual" ? lead.category : lead.organizationCategory;
+    }
+
+    function priorityClass(priority) {
+      return String(priority || "").toLowerCase();
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function isDue(dateString) {
+      return dateString && dateString <= todayISO();
+    }
+
+    function searchBlob(lead) {
+      return [
+        lead.fullName, lead.organizationName, lead.username, lead.category, lead.organizationCategory,
+        lead.mainPlatform, lead.notes, lead.brandName, lead.sourceAgent
+      ].filter(Boolean).join(" ").toLowerCase();
+    }
+
+    function getVisibleLeads() {
+      const query = els.search.value.trim().toLowerCase();
+      const status = els.status.value;
+      const priority = els.priority.value;
+      const category = els.category.value;
+
+      return state[activeType]
+        .filter(lead => !query || searchBlob(lead).includes(query))
+        .filter(lead => !status || lead.status === status)
+        .filter(lead => !priority || lead.priority === priority)
+        .filter(lead => !category || getCategory(lead) === category)
+        .sort((a, b) => {
+          const av = a[sortState.key] ?? "";
+          const bv = b[sortState.key] ?? "";
+          const result = String(av).localeCompare(String(bv), undefined, { numeric: true, sensitivity: "base" });
+          return sortState.direction === "asc" ? result : -result;
+        });
+    }
+
+    function renderFilters() {
+      els.status.innerHTML = `<option value="">All statuses</option>` + getStatuses().map(status => `<option>${status}</option>`).join("");
+      const categories = [...new Set(state[activeType].map(getCategory).filter(Boolean))].sort();
+      els.category.innerHTML = `<option value="">All categories</option>` + categories.map(cat => `<option>${cat}</option>`).join("");
+    }
+
+    function renderStats() {
+      const all = [...state.individual, ...state.organization];
+      const stats = [
+        ["Total leads", all.length],
+        ["A-priority leads", all.filter(l => l.priority === "A").length],
+        ["New leads", all.filter(l => l.status === "New").length],
+        ["Contacted leads", all.filter(l => ["Contacted", "Warm Touch", "In Conversation"].includes(l.status)).length],
+        ["Application sent", all.filter(l => l.applicationSent === "Yes" || l.applicationLinkSent === "Yes" || l.status === "Application Sent" || l.status === "Application Shared").length],
+        ["Applied", state.individual.filter(l => l.applied === "Yes" || l.status === "Applied").length],
+        ["Accepted", all.filter(l => l.accepted === "Yes" || l.status === "Accepted" || l.status === "Active Partner").length],
+        ["Agency leads", state.organization.length],
+        ["Follow-ups due", all.filter(l => isDue(l.nextFollowUpDate)).length]
+      ];
+
+      els.stats.innerHTML = stats.map(([label, value]) => `
+        <div class="stat"><strong>${value}</strong><span>${label}</span></div>
+      `).join("");
+    }
+
+    function renderTable() {
+      const columns = tableColumns[activeType];
+      const rows = getVisibleLeads();
+      els.count.textContent = `${rows.length} visible ${rows.length === 1 ? "lead" : "leads"}`;
+      els.head.innerHTML = `<tr>${columns.map(([key, label]) => `<th data-sort="${key}">${label}${sortState.key === key ? (sortState.direction === "asc" ? " ↑" : " ↓") : ""}</th>`).join("")}</tr>`;
+
+      if (!rows.length) {
+        els.body.innerHTML = `<tr><td class="empty" colspan="${columns.length}">No leads match the current filters.</td></tr>`;
+        return;
+      }
+
+      els.body.innerHTML = rows.map(lead => `
+        <tr data-id="${lead.id}">
+          ${columns.map(([key]) => renderCell(key, lead)).join("")}
+        </tr>
+      `).join("");
+    }
+
+    function renderCell(key, lead) {
+      const value = lead[key] || "";
+      if (key === "priority") {
+        return `<td><span class="pill priority ${priorityClass(value)}">${value}</span></td>`;
+      }
+      if (key === "status") {
+        return `<td><span class="pill status">${value}</span></td>`;
+      }
+      return `<td>${escapeHtml(value)}</td>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[char]));
+    }
+
+    function renderAll() {
+      renderStats();
+      renderTable();
+      renderSideView();
+    }
+
+    function allLeads() {
+      return [...state.individual, ...state.organization];
+    }
+
+    function activeNavView() {
+      return document.querySelector(".nav-item.active")?.dataset.view || "pipeline";
+    }
+
+    function renderSideView() {
+      const view = activeNavView();
+      if (view === "pipeline") return;
+      const cards = sideViewCards(view);
+      els.sideView.innerHTML = cards.map(card => `
+        <article class="insight-card">
+          <h3>${escapeHtml(card.title)}</h3>
+          <p>${escapeHtml(card.body)}</p>
+          <div class="mini-list">
+            ${card.rows.map(row => `
+              <div class="mini-row">
+                <strong>${escapeHtml(row.name)}</strong>
+                <span>${escapeHtml(row.meta)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function sideViewCards(view) {
+      const leads = allLeads();
+      if (view === "applications") {
+        const sent = leads.filter(lead => ["Application Sent", "Application Shared"].includes(lead.status) || lead.applicationSent === "Yes" || lead.applicationLinkSent === "Yes");
+        const applied = state.individual.filter(lead => lead.applied === "Yes" || ["Applied", "In Review", "Accepted"].includes(lead.status));
+        const accepted = leads.filter(lead => lead.status === "Accepted" || lead.status === "Active Partner" || lead.accepted === "Yes");
+        return [
+          card("Application Sent", "Leads with an application or partner intake link already shared.", sent),
+          card("Applied / In Review", "Individual mentors who have applied or are being reviewed.", applied),
+          card("Accepted Supply", "Mentors and partners cleared for onboarding or profile build.", accepted)
+        ];
+      }
+      if (view === "partner-review") {
+        const partnerPipeline = state.organization.filter(lead => ["Qualified Partner", "In Conversation", "Partner Page Needed", "Application Shared"].includes(lead.status));
+        const pageNeeded = state.organization.filter(lead => lead.partnerPageNeeded === "Yes" || lead.status === "Partner Page Needed");
+        const highValue = state.organization.filter(lead => lead.priority === "A" || lead.partnershipPotential === "High");
+        return [
+          card("Partner Pipeline", "Organizations that could unlock vetted coach supply at scale.", partnerPipeline),
+          card("Partner Page Needed", "Groups that need a dedicated intake or landing page before activation.", pageNeeded),
+          card("High Strategic Value", "The strongest partner targets by priority and potential.", highValue)
+        ];
+      }
+      if (view === "scripts") {
+        return [
+          methodCard("Top Acquisition Methods", "Most-used acquisition plays across the current lead list.", "recommendedAcquisitionMethod"),
+          methodCard("Psychological Angles", "Positioning angles to personalize outreach with care.", "psychologicalAngle"),
+          methodCard("Contact Paths", "Preferred channels for the next founder or agent touch.", "bestContactPath")
+        ];
+      }
+      return [
+        agentCard("Source Agents", "Where the current supply pipeline is being discovered.", "sourceAgent"),
+        card("Follow-Ups Due", "Leads whose next follow-up date is today or earlier.", leads.filter(lead => isDue(lead.nextFollowUpDate))),
+        card("Needs Research", "New or researched leads that still need classification or proof review.", leads.filter(lead => ["New", "Researched"].includes(lead.status)))
+      ];
+    }
+
+    function card(title, body, leads) {
+      return {
+        title,
+        body,
+        rows: leads.slice(0, 6).map(lead => ({
+          name: lead.fullName || lead.organizationName,
+          meta: `${lead.priority} · ${lead.status}`
+        })).concat(leads.length ? [] : [{ name: "No leads yet", meta: "Clear" }])
+      };
+    }
+
+    function methodCard(title, body, key) {
+      const counts = allLeads().reduce((acc, lead) => {
+        const value = lead[key] || "Unassigned";
+        acc[value] = (acc[value] || 0) + 1;
+        return acc;
+      }, {});
+      return {
+        title,
+        body,
+        rows: Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([name, count]) => ({ name, meta: `${count} leads` }))
+      };
+    }
+
+    function agentCard(title, body, key) {
+      return methodCard(title, body, key);
+    }
+
+    function switchView(view) {
+      document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.view === view));
+      const isPipeline = view === "pipeline";
+      els.pipelineView.classList.toggle("view-hidden", !isPipeline);
+      els.sideView.classList.toggle("view-hidden", isPipeline);
+      renderSideView();
+      closeDrawer();
+    }
+
+    function openDrawer(id) {
+      selectedId = id;
+      const lead = state[activeType].find(item => item.id === id);
+      if (!lead) return;
+      const name = getName(lead);
+      const category = getCategory(lead);
+      els.drawer.innerHTML = `
+        <div class="drawer-head">
+          <div>
+            <h3>${escapeHtml(name)}</h3>
+            <div class="drawer-meta">
+              <span class="pill priority ${priorityClass(lead.priority)}">${lead.priority}</span>
+              <span class="pill status">${escapeHtml(lead.status)}</span>
+              <span class="pill">${escapeHtml(category)}</span>
+            </div>
+          </div>
+          <button class="close-btn" id="closeDrawerBtn">×</button>
+        </div>
+        <div class="drawer-body">
+          <div class="action-row">
+            ${quickActionButtons(activeType)}
+          </div>
+          <div class="section">
+            <h4>Pipeline</h4>
+            <div class="grid-2">
+              <div class="kv"><label>Status</label><select class="field" id="detailStatus">${getStatuses().map(s => `<option ${lead.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+              <div class="kv"><label>Priority</label><select class="field" id="detailPriority">${["A", "B", "C", "D"].map(p => `<option ${lead.priority === p ? "selected" : ""}>${p}</option>`).join("")}</select></div>
+              <div class="kv"><label>Last Touch</label><div>${escapeHtml(lead.lastTouchDate || "Not touched")}</div></div>
+              <div class="kv"><label>Next Follow-Up</label><div>${escapeHtml(lead.nextFollowUpDate || "Not scheduled")}</div></div>
+            </div>
+          </div>
+          ${activeType === "individual" ? individualDetails(lead) : organizationDetails(lead)}
+          <div class="section">
+            <h4>Acquisition Recommendation</h4>
+            <div class="grid-2">
+              <div class="kv"><label>Method</label><div>${escapeHtml(lead.recommendedAcquisitionMethod || lead.recommendedPartnershipOffer)}</div></div>
+              <div class="kv"><label>Best Contact Path</label><div>${escapeHtml(lead.bestContactPath)}</div></div>
+              <div class="kv"><label>Psychological Angle</label><div>${escapeHtml(lead.psychologicalAngle)}</div></div>
+              <div class="kv"><label>Touches</label><div>${escapeHtml(lead.numberOfTouches)}</div></div>
+            </div>
+          </div>
+          <div class="section">
+            <h4>Outreach Script</h4>
+            <div class="script-box">${escapeHtml(lead.outreachScript)}</div>
+          </div>
+          <div class="section">
+            <h4>Timeline / Activity Notes</h4>
+            <div class="grid-2">
+              <div class="kv"><label>Source Agent</label><div>${escapeHtml(lead.sourceAgent)}</div></div>
+              <div class="kv"><label>Date Added</label><div>${escapeHtml(lead.dateAdded)}</div></div>
+              <div class="kv"><label>Last Updated</label><div>${escapeHtml(lead.lastUpdated)}</div></div>
+              <div class="kv"><label>Source URL</label><div>${link(lead.sourceUrl, "Open source")}</div></div>
+            </div>
+          </div>
+          <div class="section">
+            <h4>Notes</h4>
+            <textarea id="detailNotes">${escapeHtml(lead.notes || "")}</textarea>
+          </div>
+        </div>
+      `;
+      els.drawer.classList.add("open");
+      els.backdrop.classList.add("open");
+      els.drawer.setAttribute("aria-hidden", "false");
+    }
+
+    function quickActionButtons(type) {
+      const actions = type === "individual"
+        ? [["Contacted", "Mark as Contacted"], ["Application Sent", "Send to Application"], ["In Review", "Move to Review"], ["Accepted", "Accept"], ["Rejected", "Reject"]]
+        : [["Contacted", "Mark as Contacted"], ["Application Shared", "Send to Application"], ["Partner Page Needed", "Move to Review"], ["Active Partner", "Accept"], ["Rejected", "Reject"]];
+      return actions.map(([status, label]) => `<button class="btn small" data-status-action="${status}">${label}</button>`).join("");
+    }
+
+    function link(url, label) {
+      return url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${label}</a>` : `<span style="color: var(--faint)">None</span>`;
+    }
+
+    function individualDetails(lead) {
+      return `
+        <div class="section">
+          <h4>Contact and Profile Links</h4>
+          <div class="grid-2">
+            <div class="kv"><label>Email</label><div>${escapeHtml(lead.email)}</div></div>
+            <div class="kv"><label>Handle</label><div>${escapeHtml(lead.username)}</div></div>
+            <div class="kv"><label>Profile</label><div>${link(lead.profileUrl, "Open profile")}</div></div>
+            <div class="kv"><label>Website</label><div>${link(lead.websiteUrl, "Open website")}</div></div>
+            <div class="kv"><label>LinkedIn</label><div>${link(lead.linkedInUrl, "Open LinkedIn")}</div></div>
+            <div class="kv"><label>YouTube / X</label><div>${link(lead.youtubeUrl || lead.xUrl, "Open social")}</div></div>
+          </div>
+        </div>
+        <div class="section">
+          <h4>Proof and Credibility</h4>
+          <div class="grid-2">
+            <div class="kv"><label>Audience Size</label><div>${escapeHtml(lead.audienceSize)}</div></div>
+            <div class="kv"><label>Credibility Score</label><div>${escapeHtml(lead.credibilityScore)}</div></div>
+            <div class="kv"><label>Current Offer</label><div>${escapeHtml(lead.currentOffer)}</div></div>
+            <div class="kv"><label>Offer URL</label><div>${link(lead.offerUrl, "Open offer")}</div></div>
+          </div>
+          <p>${escapeHtml(lead.proofSignals)}</p>
+          <p style="color: var(--muted)">${escapeHtml(lead.clientResultsNotes)}</p>
+        </div>
+        <div class="section">
+          <h4>Application / Review</h4>
+          <div class="grid-2">
+            <div class="kv"><label>Application Sent</label><div>${escapeHtml(lead.applicationSent)}</div></div>
+            <div class="kv"><label>Applied</label><div>${escapeHtml(lead.applied)}</div></div>
+            <div class="kv"><label>Review Status</label><div>${escapeHtml(lead.applicationReviewStatus)}</div></div>
+            <div class="kv"><label>Profile Build</label><div>${escapeHtml(lead.profileBuildStatus)}</div></div>
+            <div class="kv"><label>Referral Potential</label><div>${escapeHtml(lead.referralPotential)}</div></div>
+            <div class="kv"><label>Rejected Reason</label><div>${escapeHtml(lead.rejectedReason || "None")}</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function organizationDetails(lead) {
+      return `
+        <div class="section">
+          <h4>Contact and Profile Links</h4>
+          <div class="grid-2">
+            <div class="kv"><label>Main Contact</label><div>${escapeHtml(lead.mainContactName)} · ${escapeHtml(lead.mainContactRole)}</div></div>
+            <div class="kv"><label>Email</label><div>${escapeHtml(lead.email)}</div></div>
+            <div class="kv"><label>Website</label><div>${link(lead.websiteUrl, "Open website")}</div></div>
+            <div class="kv"><label>Contact Page</label><div>${link(lead.contactPageUrl, "Open contact")}</div></div>
+            <div class="kv"><label>LinkedIn</label><div>${link(lead.linkedInUrl, "Open LinkedIn")}</div></div>
+            <div class="kv"><label>Community</label><div>${escapeHtml(lead.communityPlatform)}</div></div>
+          </div>
+        </div>
+        <div class="section">
+          <h4>Proof and Credibility</h4>
+          <div class="grid-2">
+            <div class="kv"><label>Estimated Coach Count</label><div>${escapeHtml(lead.estimatedCoachCount)}</div></div>
+            <div class="kv"><label>Certification Type</label><div>${escapeHtml(lead.certificationType)}</div></div>
+            <div class="kv"><label>Partnership Potential</label><div>${escapeHtml(lead.partnershipPotential)}</div></div>
+            <div class="kv"><label>Recommended Offer</label><div>${escapeHtml(lead.recommendedPartnershipOffer)}</div></div>
+          </div>
+          <p>${escapeHtml(lead.coachQualityNotes)}</p>
+          <p style="color: var(--muted)">${escapeHtml(lead.revenueStrategicValueNotes)}</p>
+        </div>
+        <div class="section">
+          <h4>Application / Review</h4>
+          <div class="grid-2">
+            <div class="kv"><label>Partner Page Needed</label><div>${escapeHtml(lead.partnerPageNeeded)}</div></div>
+            <div class="kv"><label>Application Link Sent</label><div>${escapeHtml(lead.applicationLinkSent)}</div></div>
+            <div class="kv"><label>Referred Coaches</label><div>${escapeHtml(lead.referredCoachesCount)}</div></div>
+            <div class="kv"><label>Accepted Coaches</label><div>${escapeHtml(lead.acceptedCoachesCount)}</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function closeDrawer() {
+      selectedId = null;
+      els.drawer.classList.remove("open");
+      els.backdrop.classList.remove("open");
+      els.drawer.setAttribute("aria-hidden", "true");
+    }
+
+    function updateSelectedLead(patch) {
+      const lead = state[activeType].find(item => item.id === selectedId);
+      if (!lead) return;
+      Object.assign(lead, patch, { lastUpdated: todayISO() });
+      if (patch.status) {
+        lead.lastTouchDate = todayISO();
+        lead.numberOfTouches = Number(lead.numberOfTouches || 0) + 1;
+        if (patch.status === "Application Sent") lead.applicationSent = "Yes";
+        if (patch.status === "Application Shared") lead.applicationLinkSent = "Yes";
+        if (patch.status === "Accepted") lead.accepted = "Yes";
+      }
+      saveState();
+      renderAll();
+      openDrawer(lead.id);
+    }
+
+    function addLead() {
+      const nextNumber = activeType === "individual" ? state.individual.length + 1001 : state.organization.length + 2001;
+      const lead = activeType === "individual"
+        ? {
+            id: `M-${nextNumber}`, leadType: "Individual Mentor", fullName: "New Mentor Lead", brandName: "", username: "",
+            mainPlatform: "LinkedIn", profileUrl: "", websiteUrl: "", email: "", publicContactFormUrl: "", linkedInUrl: "", youtubeUrl: "", xUrl: "",
+            category: "Unclassified", subcategory: "", audienceSize: "", audienceQualityNotes: "", currentSellingPlatform: "", currentOffer: "", offerUrl: "",
+            proofSignals: "", clientResultsNotes: "", credibilityScore: "", priority: "C", status: "New",
+            recommendedAcquisitionMethod: acquisitionMethods[0], bestContactPath: contactPaths[0], psychologicalAngle: "Selected for Review",
+            outreachScript: "Personalize this script before sending.", lastTouchDate: "", nextFollowUpDate: "", numberOfTouches: 0,
+            applicationSent: "No", applicationUrl: "", applied: "No", applicationReviewStatus: "Not started", accepted: "No", rejectedReason: "",
+            profileBuildStatus: "Not started", referralPotential: "Unknown", notes: "", sourceAgent: "Manual", sourceUrl: "", dateAdded: todayISO(), lastUpdated: todayISO()
+          }
+        : {
+            id: `O-${nextNumber}`, leadType: "Organization", organizationName: "New Organization Lead", organizationCategory: "Unclassified",
+            websiteUrl: "", contactPageUrl: "", mainContactName: "", mainContactRole: "", email: "", linkedInUrl: "", communityPlatform: "",
+            estimatedCoachCount: "", coachQualityNotes: "", certificationType: "", partnershipPotential: "Unknown",
+            recommendedPartnershipOffer: "", bestContactPath: contactPaths[0], psychologicalAngle: "Selected for Review",
+            outreachScript: "Personalize this script before sending.", status: "New", priority: "C", lastTouchDate: "", nextFollowUpDate: "",
+            numberOfTouches: 0, partnerPageNeeded: "No", applicationLinkSent: "No", referredCoachesCount: 0, acceptedCoachesCount: 0,
+            revenueStrategicValueNotes: "", sourceAgent: "Manual", sourceUrl: "", dateAdded: todayISO(), lastUpdated: todayISO(), notes: ""
+          };
+      state[activeType].unshift(lead);
+      saveState();
+      renderFilters();
+      renderAll();
+      openDrawer(lead.id);
+    }
+
+    function exportCSV() {
+      const rows = getVisibleLeads();
+      if (!rows.length) return;
+      const keys = Object.keys(rows[0]);
+      const csv = [keys.join(","), ...rows.map(row => keys.map(key => csvCell(row[key])).join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `thesauce-${activeType}-leads.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function csvCell(value) {
+      const text = String(value ?? "");
+      return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    }
+
+    function wireEvents() {
+      ["input", "change"].forEach(evt => {
+        els.search.addEventListener(evt, renderAll);
+        els.status.addEventListener(evt, renderAll);
+        els.priority.addEventListener(evt, renderAll);
+        els.category.addEventListener(evt, renderAll);
+      });
+
+      document.querySelectorAll(".toggle-btn").forEach(button => {
+        button.addEventListener("click", () => {
+          activeType = button.dataset.type;
+          document.querySelectorAll(".toggle-btn").forEach(btn => btn.classList.toggle("active", btn === button));
+          sortState = { key: "priority", direction: "asc" };
+          els.status.value = "";
+          els.priority.value = "";
+          renderFilters();
+          renderAll();
+          closeDrawer();
+        });
+      });
+
+      document.querySelectorAll(".nav-item").forEach(button => {
+        button.addEventListener("click", () => switchView(button.dataset.view));
+      });
+
+      els.head.addEventListener("click", event => {
+        const th = event.target.closest("th");
+        if (!th) return;
+        const key = th.dataset.sort;
+        sortState = sortState.key === key
+          ? { key, direction: sortState.direction === "asc" ? "desc" : "asc" }
+          : { key, direction: "asc" };
+        renderTable();
+      });
+
+      els.body.addEventListener("click", event => {
+        const row = event.target.closest("tr[data-id]");
+        if (row) openDrawer(row.dataset.id);
+      });
+
+      els.drawer.addEventListener("click", event => {
+        const close = event.target.closest("#closeDrawerBtn");
+        const action = event.target.closest("[data-status-action]");
+        if (close) closeDrawer();
+        if (action) updateSelectedLead({ status: action.dataset.statusAction });
+      });
+
+      els.drawer.addEventListener("change", event => {
+        if (event.target.id === "detailStatus") updateSelectedLead({ status: event.target.value });
+        if (event.target.id === "detailPriority") updateSelectedLead({ priority: event.target.value });
+      });
+
+      els.drawer.addEventListener("input", event => {
+        if (event.target.id === "detailNotes") {
+          const lead = state[activeType].find(item => item.id === selectedId);
+          if (lead) {
+            lead.notes = event.target.value;
+            lead.lastUpdated = todayISO();
+            saveState();
+            renderAll();
+          }
+        }
+      });
+
+      els.backdrop.addEventListener("click", closeDrawer);
+      document.getElementById("addLeadBtn").addEventListener("click", addLead);
+      document.getElementById("exportBtn").addEventListener("click", exportCSV);
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        state = clone(sampleData);
+        saveState();
+        renderFilters();
+        renderAll();
+        closeDrawer();
+      });
+
+      document.getElementById("importBtn").addEventListener("click", () => els.csvInput.click());
+      els.csvInput.addEventListener("change", () => {
+        // TODO: Parse the selected CSV with a schema mapper, validate rows against the active lead type,
+        // merge or append records, then save to localStorage. Papa Parse or a small RFC-4180 parser can be connected here.
+        alert("CSV import UI is wired. Parser integration is marked as a TODO in the source.");
+        els.csvInput.value = "";
+      });
+    }
+
+    renderFilters();
+    renderAll();
+    wireEvents();
+  </script>
+</body>
+</html>
